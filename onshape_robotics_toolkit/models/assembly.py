@@ -218,10 +218,7 @@ class Occurrence(BaseModel):
         Raises:
             ValueError: If the transform list does not contain exactly 16 values.
         """
-        if len(v) != 16:
-            raise ValueError("Transform must have 16 values")
-
-        return v
+        pass
 
     @property
     def tf(self) -> npt.NDArray[np.floating[Any]]:
@@ -231,7 +228,7 @@ class Occurrence(BaseModel):
         Returns:
             np.ndarray: A 4x4 numpy array representing the transformation matrix.
         """
-        return np.array(self.transform).reshape(4, 4)
+        pass
 
     def tf_wrt(self, ref_tf: np.ndarray) -> npt.NDArray[np.floating[Any]]:
         """
@@ -243,8 +240,7 @@ class Occurrence(BaseModel):
         Returns:
             np.ndarray: The 4x4 transformation matrix of this occurrence with respect to the reference.
         """
-        result: npt.NDArray[np.floating[Any]] = np.linalg.inv(ref_tf) @ self.tf
-        return result
+        pass
 
 
 class IDBase(BaseModel):
@@ -290,10 +286,7 @@ class IDBase(BaseModel):
         Raises:
             ValueError: If the ID field does not contain exactly 24 characters.
         """
-        if len(v) != 24:
-            raise ValueError("DocumentId must have 24 characters")
-
-        return v
+        pass
 
     @property
     def uid(self) -> str:
@@ -304,7 +297,7 @@ class IDBase(BaseModel):
             str: The unique identifier generated from documentId, documentMicroversion,
                 elementId, and fullConfiguration.
         """
-        return generate_uid([self.documentId, self.documentMicroversion, self.elementId, self.fullConfiguration])
+        pass
 
 
 class PartMetadata(BaseModel):
@@ -441,13 +434,7 @@ class Part(IDBase):
             str: The unique identifier generated from documentId, documentMicroversion,
                 elementId, partId, and fullConfiguration.
         """
-        return generate_uid([
-            self.documentId,
-            self.documentMicroversion,
-            self.elementId,
-            self.partId,
-            self.fullConfiguration,
-        ])
+        pass
 
 
 class PartInstance(IDBase):
@@ -517,10 +504,7 @@ class PartInstance(IDBase):
         Returns:
             InstanceType: The validated type.
         """
-        if v != InstanceType.PART:
-            raise ValueError("Type must be Part")
-
-        return v
+        pass
 
     @property
     def uid(self) -> str:
@@ -530,13 +514,7 @@ class PartInstance(IDBase):
         Returns:
             str: The unique identifier for the part instance.
         """
-        return generate_uid([
-            self.documentId,
-            self.documentMicroversion,
-            self.elementId,
-            self.partId,
-            self.fullConfiguration,
-        ])
+        pass
 
 
 class AssemblyInstance(IDBase):
@@ -602,10 +580,7 @@ class AssemblyInstance(IDBase):
         Returns:
             InstanceType: The validated type.
         """
-        if v != InstanceType.ASSEMBLY:
-            raise ValueError("Type must be Assembly")
-
-        return v
+        pass
 
 
 class MatedCS(BaseModel):
@@ -668,10 +643,7 @@ class MatedCS(BaseModel):
         Raises:
             ValueError: If the vector does not have exactly 3 values.
         """
-        if len(v) != 3:
-            raise ValueError("Vectors must have 3 values")
-
-        return v
+        pass
 
     @property
     def to_tf(self) -> np.ndarray:
@@ -681,15 +653,7 @@ class MatedCS(BaseModel):
         Returns:
             np.ndarray: The 4x4 transformation matrix.
         """
-        if self.tf is not None:
-            return self.tf
-
-        rotation_matrix = np.array([self.xAxis, self.yAxis, self.zAxis]).T
-        translation_vector = np.array(self.origin)
-        part_to_mate_tf = np.eye(4)
-        part_to_mate_tf[:3, :3] = rotation_matrix
-        part_to_mate_tf[:3, 3] = translation_vector
-        return part_to_mate_tf
+        pass
 
     @classmethod
     def from_tf(cls, tf: np.ndarray) -> "MatedCS":
@@ -1155,25 +1119,7 @@ class AssemblyFeature(BaseModel):
     @model_validator(mode="before")
     def validate_feature_data(cls, values: Any) -> Any:
         """Custom validator to properly parse featureData based on featureType."""
-        if isinstance(values, dict):
-            feature_type = values.get("featureType")
-            feature_data = values.get("featureData")
-
-            if feature_data and isinstance(feature_data, dict):
-                # Add the required 'id' field to featureData from the parent feature
-                feature_data["id"] = values.get("id", "")
-
-                # Parse based on feature type
-                if feature_type == AssemblyFeatureType.MATE:
-                    values["featureData"] = MateFeatureData(**feature_data)
-                elif feature_type == AssemblyFeatureType.MATEGROUP:
-                    values["featureData"] = MateGroupFeatureData(**feature_data)
-                elif feature_type == AssemblyFeatureType.MATECONNECTOR:
-                    values["featureData"] = MateConnectorFeatureData(**feature_data)
-                elif feature_type == AssemblyFeatureType.MATERELATION:
-                    values["featureData"] = MateRelationFeatureData(**feature_data)
-
-        return values
+        pass
 
 
 class PatternType(str, Enum):
@@ -1298,7 +1244,7 @@ class SubAssembly(IDBase):
         Returns:
             str: The unique identifier for the sub-assembly.
         """
-        return generate_uid([self.documentId, self.documentMicroversion, self.elementId, self.fullConfiguration])
+        pass
 
 
 class RootAssembly(SubAssembly):

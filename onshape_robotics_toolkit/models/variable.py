@@ -107,10 +107,7 @@ class Variable(BaseModel):
         Raises:
             ValueError: If the variable name is empty.
         """
-        if not value:
-            raise ValueError("Variable name cannot be empty")
-
-        return value
+        pass
 
     @field_validator("type")
     def validate_type(cls, value: str) -> str:
@@ -126,10 +123,7 @@ class Variable(BaseModel):
         Raises:
             ValueError: If the variable type is not one of the valid types.
         """
-        if value not in VARIABLE_TYPE.__members__.values():
-            raise ValueError(f"Invalid variable type: {value}")
-
-        return value
+        pass
 
     # @field_validator("expression")
     # def validate_expression(cls, value: str) -> str:

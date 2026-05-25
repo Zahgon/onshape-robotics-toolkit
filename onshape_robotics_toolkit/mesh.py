@@ -24,9 +24,7 @@ def transform_vectors(
     Returns:
         Array of transformed vectors
     """
-
-    result: NDArray[np.floating] = np.dot(vectors, rotation.T) + translation * len(vectors)
-    return result
+    pass
 
 
 def transform_mesh(mesh: Mesh, transform: np.ndarray) -> Mesh:
@@ -71,6 +69,4 @@ def transform_inertia_matrix(
     Returns:
         Transformed inertia matrix
     """
-
-    result: NDArray[np.floating] = rotation @ inertia_matrix @ rotation.T
-    return result
+    pass

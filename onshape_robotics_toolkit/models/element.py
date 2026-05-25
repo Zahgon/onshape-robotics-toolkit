@@ -116,11 +116,7 @@ class Element(BaseModel):
         Raises:
             ValueError: If the element type is not one of the valid types.
         """
-
-        if value not in ElementType.__members__.values():
-            raise ValueError(f"Invalid element type: {value}")
-
-        return value
+        pass
 
     @field_validator("id")
     def validate_id(cls, value: str) -> str:
@@ -136,11 +132,7 @@ class Element(BaseModel):
         Raises:
             ValueError: If the element ID is not 24 characters long.
         """
-
-        if len(value) != 24:
-            raise ValueError(f"Invalid element ID: {value}, must be 24 characters long")
-
-        return value
+        pass
 
     @field_validator("microversionId")
     def validate_mid(cls, value: str) -> str:
@@ -156,8 +148,4 @@ class Element(BaseModel):
         Raises:
             ValueError: If the microversion ID is not 24 characters long.
         """
-
-        if len(value) != 24:
-            raise ValueError(f"Invalid microversion ID: {value}, must be 24 characters long")
-
-        return value
+        pass

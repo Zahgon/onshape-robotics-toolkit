@@ -82,9 +82,6 @@ class MetaWorkspaceType(str, Enum):
     VERSION = "version"
     MICROVERSION = "microversion"
 
-    @property
-    def shorthand(self) -> str:
-        return self.value[0]
 
 
 # Pattern for matching Onshape document URLs
@@ -210,11 +207,7 @@ class Document(BaseModel):
         Raises:
             ValueError: If the ID is empty or not 24 characters long
         """
-        if not value:
-            raise ValueError("ID cannot be empty, please check the URL")
-        if not len(value) == 24:
-            raise ValueError("ID must be 24 characters long, please check the URL")
-        return value
+        pass
 
     @field_validator("wtype")
     def check_wtype(cls, value: str) -> str:
@@ -230,15 +223,7 @@ class Document(BaseModel):
         Raises:
             ValueError: If the workspace type is empty or not one of the valid values
         """
-        if not value:
-            raise ValueError("Workspace type cannot be empty, please check the URL")
-
-        if value not in WorkspaceType.__members__.values():
-            raise ValueError(
-                f"Invalid workspace type. Must be one of {WorkspaceType.__members__.values()}, please check the URL"
-            )
-
-        return value
+        pass
 
     @classmethod
     def from_url(cls, url: str) -> "Document":

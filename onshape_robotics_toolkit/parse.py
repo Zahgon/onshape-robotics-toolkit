@@ -103,39 +103,37 @@ class PathKey:
     @property
     def path(self) -> tuple[str, ...]:
         """Get the immutable ID path tuple."""
-        return self._path
+        pass
 
     @property
     def name_path(self) -> tuple[str, ...]:
         """Get the immutable name path tuple."""
-        return self._name_path
+        pass
 
     @property
     def leaf(self) -> str:
         """Get the last ID in the path (the actual entity ID)."""
-        return self._path[-1] if self._path else ""
+        pass
 
     @property
     def name(self) -> str:
         """Get the last name in the path (human-readable leaf name)."""
-        return self._name_path[-1] if self._name_path else ""
+        pass
 
     @property
     def parent(self) -> Optional["PathKey"]:
         """Get parent PathKey by trimming last element."""
-        if len(self._path) <= 1:
-            return None
-        return PathKey(self._path[:-1], self._name_path[:-1])
+        pass
 
     @property
     def root(self) -> Optional[str]:
         """Get the root ID (first element in path)."""
-        return self._path[0] if self._path else None
+        pass
 
     @property
     def depth(self) -> int:
         """Get depth in hierarchy (0 = root level)."""
-        return len(self._path) - 1
+        pass
 
     def __repr__(self) -> str:
         return f"PathKey({self._path})"
@@ -340,8 +338,7 @@ class CAD:
             # From path tuple
             key = cad.get_path_key(("M123", "M456"))
         """
-        path_tuple = (path,) if isinstance(path, str) else tuple(path)
-        return self.keys_by_id.get(path_tuple)
+        pass
 
     def get_path_key_by_name(self, name_path: Union[str, list[str], tuple[str, ...]]) -> Optional[PathKey]:
         """
@@ -363,36 +360,23 @@ class CAD:
             # From name path tuple
             key = cad.get_path_key_by_name(("Assembly_1", "Part_1"))
         """
-        name_tuple = (name_path,) if isinstance(name_path, str) else tuple(name_path)
-        return self.keys_by_name.get(name_tuple)
+        pass
 
     def is_rigid_assembly(self, key: PathKey) -> bool:
         """Check if instance is a rigid assembly."""
-        # TODO: this should come out of subassemblies dict
-        instance = self.instances.get(key)
-        return isinstance(instance, AssemblyInstance) and instance.isRigid
+        pass
 
     def is_flexible_assembly(self, key: PathKey) -> bool:
         """Check if instance is a flexible assembly."""
-        # TODO: this should come out of subassemblies dict
-        instance = self.instances.get(key)
-        return isinstance(instance, AssemblyInstance) and not instance.isRigid
+        pass
 
     def is_part(self, key: PathKey) -> bool:
         """Check if instance is a part."""
-        # TODO: this should come out of parts dict w/ regard to rigid subassemblies
-        return isinstance(self.instances.get(key), PartInstance)
+        pass
 
     def get_transform(self, key: PathKey, wrt: Optional[np.ndarray] = None) -> Optional[np.ndarray]:
         """Get 4x4 transform matrix for occurrence."""
-        occ = self.occurrences.get(key)
-
-        if occ:
-            if wrt is not None:
-                return occ.tf_wrt(wrt)
-            else:
-                return occ.tf
-        return None
+        pass
 
     def get_rigid_assembly_root(self, key: PathKey) -> Optional[PathKey]:
         """
@@ -438,7 +422,7 @@ class CAD:
         Returns:
             Dictionary with (parent, child) keys
         """
-        return {(p, c): mate for (asm, p, c), mate in self.mates.items() if asm is None}
+        pass
 
     def get_mates_from_subassembly(self, sub_key: PathKey) -> dict[tuple[PathKey, PathKey], MateFeatureData]:
         """
@@ -450,7 +434,7 @@ class CAD:
         Returns:
             Dictionary with (parent, child) keys
         """
-        return {(p, c): mate for (asm, p, c), mate in self.mates.items() if asm == sub_key}
+        pass
 
     def get_all_mates_flattened(self) -> dict[tuple[PathKey, PathKey], MateFeatureData]:
         """
@@ -462,7 +446,7 @@ class CAD:
         Returns:
             Dictionary with (parent, child) keys
         """
-        return {(p, c): mate for (asm, p, c), mate in self.mates.items()}
+        pass
 
     def get_mate_data(
         self, parent: PathKey, child: PathKey, assembly: Optional[PathKey] = None
@@ -479,17 +463,7 @@ class CAD:
         Returns:
             MateFeatureData if found, None otherwise
         """
-        if assembly is not None:
-            return self.mates.get((assembly, parent, child))
-        else:
-            mate = self.mates.get((None, parent, child))
-            if mate:
-                return mate
-
-            for (_asm, p, c), mate in self.mates.items():
-                if p == parent and c == child:
-                    return mate
-            return None
+        pass
 
     def get_mate_assembly(self, parent: PathKey, child: PathKey) -> Optional[Optional[PathKey]]:
         """
@@ -502,10 +476,7 @@ class CAD:
         Returns:
             None if root assembly, PathKey if subassembly, None if not found
         """
-        for asm, p, c in self.mates:
-            if p == parent and c == child:
-                return asm  # Returns None for root, PathKey for subassembly
-        return None
+        pass
 
     def estimate_api_calls(
         self,

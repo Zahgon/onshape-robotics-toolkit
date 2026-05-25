@@ -100,11 +100,7 @@ def load_env_variables(env: Union[str, None]) -> tuple[str, str]:
         >>> load_env_variables(".env")
         ('asdagflkdfjsdlfkdfjlsdf', 'asdkkjdnknsdgkjsdguoiuosdg')
     """
-
-    if env is not None:
-        return (load_key_from_dotenv(env, ONSHAPE_KEY_NAMES[0]), load_key_from_dotenv(env, ONSHAPE_KEY_NAMES[1]))
-    else:
-        return (load_key_from_environment(ONSHAPE_KEY_NAMES[0]), load_key_from_environment(ONSHAPE_KEY_NAMES[1]))
+    pass
 
 
 def make_nonce() -> str:
@@ -193,8 +189,7 @@ class Client:
         termination. It provides visibility into API usage even when scripts error
         out or network issues cause early termination.
         """
-        if self._api_call_count > 0:
-            logger.info(f"Client session ended → Total API calls made: {self._api_call_count}")
+        pass
 
     def set_base_url(self, base_url: str) -> None:
         """
@@ -206,7 +201,7 @@ class Client:
         Examples:
             >>> client.set_base_url("https://cad.onshape.com")
         """
-        self._url = base_url
+        pass
 
     @property
     def api_call_count(self) -> int:
@@ -220,7 +215,7 @@ class Client:
             >>> client.api_call_count
             42
         """
-        return self._api_call_count
+        pass
 
     def reset_api_call_count(self) -> None:
         """
@@ -231,8 +226,7 @@ class Client:
             >>> client.api_call_count
             0
         """
-        self._api_call_count = 0
-        logger.info("API call counter reset to 0")
+        pass
 
     def get_document_metadata(self, did: str) -> DocumentMetaData:
         """
@@ -523,52 +517,7 @@ class Client:
                 documentMicroversion="349f6413cafefe8fb4ab3b07",
             )
         """
-        request_path = "/api/assemblies/d/" + did + "/" + wtype + "/" + wid + "/e/" + eid
-        res = self.request(
-            HTTP.GET,
-            request_path,
-            query={
-                "includeMateFeatures": "true",
-                "includeMateConnectors": "true",
-                "includeNonSolids": "false",
-                "configuration": configuration,
-            },
-            log_response=log_response,
-        )
-
-        if res.status_code == 401:
-            logger.warning(f"Unauthorized access to document: {did}")
-            logger.warning("Please check the API keys in your env file.")
-            exit(1)
-
-        if res.status_code == 404:
-            logger.error(f"Assembly not found: {did}")
-            logger.error(
-                generate_url(
-                    base_url=self._url,
-                    did=did,
-                    wtype=wtype,
-                    wid=wid,
-                    eid=eid,
-                )
-            )
-            exit(1)
-
-        assembly_json = res.json()
-        assembly = RootAssembly.model_validate(assembly_json["rootAssembly"])
-
-        if with_mass_properties:
-            assembly.MassProperty = self.get_assembly_mass_properties(
-                did=did,
-                wid=wid,
-                eid=eid,
-                wtype=wtype,
-            )
-
-        if with_meta_data:
-            assembly.documentMetaData = self.get_document_metadata(did)
-
-        return assembly
+        pass
 
     def get_assembly(
         self,
@@ -710,76 +659,7 @@ class Client:
             configuration: The configuration of the assembly.
 
         """
-        req_headers = {"Accept": "application/vnd.onshape.v1+octet-stream"}
-        request_path = f"/api/assemblies/d/{did}/{wtype}/{wid}/e/{eid}/translations"
-
-        # Initiate the translation
-        payload = {
-            "formatName": "STL",
-            "storeInDocument": "false",
-        }
-        response = self.request(
-            HTTP.POST,
-            path=request_path,
-            body=payload,
-            log_response=False,
-        )
-
-        if response.status_code == 200:
-            job_info = response.json()
-            translation_id = job_info.get("id")
-            if not translation_id:
-                logger.error("Translation job ID not found in response.")
-                return None
-
-            status_path = f"/api/translations/{translation_id}"
-            while True:
-                status_response = self.request(HTTP.GET, path=status_path)
-                if status_response.status_code != 200:
-                    logger.error(f"Failed to get translation status: {status_response.text}")
-                    return None
-
-                status_info = status_response.json()
-                request_state = status_info.get("requestState")
-                logger.info(f"Current status: {request_state}")
-                if request_state == "DONE":
-                    logger.info("Translation job completed.")
-                    break
-                elif request_state == "FAILED":
-                    logger.error("Translation job failed.")
-                    return None
-                time.sleep(1)
-
-            fid = status_info.get("resultExternalDataIds")[0]
-            data_path = f"/api/documents/d/{did}/externaldata/{fid}"
-
-            download_response = self.request(
-                HTTP.GET,
-                path=data_path,
-                headers=req_headers,
-                log_response=False,
-            )
-            if download_response.status_code == 200:
-                buffer.write(download_response.content)
-                logger.info("STL file downloaded successfully.")
-                return buffer
-            else:
-                logger.error(f"Failed to download STL file: {download_response.text}")
-                return None
-
-        else:
-            logger.info(f"Failed to download assembly: {response.status_code} - {response.text}")
-            logger.info(
-                generate_url(
-                    base_url=self._url,
-                    did=did,
-                    wtype=wtype,
-                    wid=wid,
-                    eid=eid,
-                )
-            )
-
-        return buffer
+        pass
 
     def download_part_stl(
         self,
@@ -819,35 +699,7 @@ class Client:
             >>> raw_mesh = stl.mesh.Mesh.from_file(None, fh=buffer)
             >>> raw_mesh.save("mesh.stl")
         """
-        # TODO: version id seems to always work, should this default behavior be changed?
-        req_headers = {"Accept": "application/vnd.onshape.v1+octet-stream"}
-        request_path = f"/api/parts/d/{did}/{wtype}/{wid}/e/{eid}/partid/{partID}/stl"
-        _query = {
-            "mode": "binary",
-            "grouping": True,
-            "units": "meter",
-        }
-        response = self.request(
-            HTTP.GET,
-            path=request_path,
-            headers=req_headers,
-            query=_query,
-            log_response=False,
-        )
-        if response.status_code == 200:
-            buffer.write(response.content)
-        else:
-            url = generate_url(
-                base_url=self._url,
-                did=did,
-                wtype=wtype,
-                wid=wid,
-                eid=eid,
-            )
-            logger.info(f"{url}")
-            logger.info(f"Failed to download STL file: {response.status_code} - {response.text}")
-
-        return buffer
+        pass
 
     def get_assembly_mass_properties(
         self,
@@ -885,20 +737,7 @@ class Client:
                 principalAxes=[...]
             )
         """
-        request_path = f"/api/assemblies/d/{did}/{wtype}/{wid}/e/{eid}/massproperties"
-        res = self.request(HTTP.GET, request_path, log_response=False)
-
-        if res.status_code == 404:
-            url = generate_url(
-                base_url=self._url,
-                did=did,
-                wtype=wtype,
-                wid=wid,
-                eid=eid,
-            )
-            raise ValueError(f"Assembly: {url} does not have a mass property")
-
-        return MassProperties.model_validate(res.json())
+        pass
 
     def get_mass_property(
         self,
@@ -939,31 +778,7 @@ class Client:
                 principalAxes=[...]
             )
         """
-        # TODO: version id seems to always work, should this default behavior be changed?
-        request_path = f"/api/parts/d/{did}/{wtype}/{wid}/e/{eid}/partid/{partID}/massproperties"
-        res = self.request(HTTP.GET, request_path, {"useMassPropertiesOverrides": True}, log_response=False)
-
-        if res.status_code == 404:
-            # TODO: There doesn't seem to be a way to assign material to a part currently
-            # It is possible that the workspace got deleted
-            url = generate_url(
-                base_url=self._url,
-                did=did,
-                wtype=wtype,
-                wid=wid,
-                eid=eid,
-            )
-            raise ValueError(f"Part: {url} does not have a material assigned or the part is not found")
-
-        elif res.status_code == 429:
-            raise ValueError(f"Too many requests, please retry after {res.headers['Retry-After']} seconds")
-
-        resonse_json = res.json()
-
-        if "bodies" not in resonse_json:
-            raise KeyError(f"Bodies not found in response, broken part? {partID}")
-
-        return MassProperties.model_validate(resonse_json["bodies"][partID])
+        pass
 
     def request(
         self,
@@ -1204,7 +1019,7 @@ class Client:
         Returns:
             The base URL for the Onshape API request.
         """
-        return self._url
+        pass
 
 
 class Asset:
@@ -1265,19 +1080,7 @@ class Asset:
         Returns:
             The file path of the mesh file.
         """
-        if self.is_from_file:
-            if self._file_path is None:
-                raise ValueError("File path is not set for file-based asset")
-            return self._file_path
-
-        # Determine the mesh directory to use (custom or default for backwards compatibility)
-        mesh_directory = self.mesh_dir if self.mesh_dir is not None else os.path.join(CURRENT_DIR, MESHES_DIR)
-
-        # Create the directory if it doesn't exist
-        if not os.path.exists(mesh_directory):
-            os.makedirs(mesh_directory)
-
-        return os.path.join(mesh_directory, self.file_name)
+        pass
 
     @property
     def relative_path(self) -> str:
@@ -1287,12 +1090,7 @@ class Asset:
         Returns:
             The relative path of the mesh file with forward slashes (cross-platform compatible).
         """
-        # Calculate relative path from robot file directory if specified, otherwise from CURRENT_DIR
-        base_dir = self.robot_file_dir if self.robot_file_dir is not None else CURRENT_DIR
-
-        # Use forward slashes for cross-platform compatibility in URDF/MJCF files
-        rel_path = os.path.relpath(self.absolute_path, base_dir)
-        return rel_path.replace(os.sep, "/")
+        pass
 
     async def download(self) -> None:
         """

@@ -148,9 +148,7 @@ class MassProperties(BaseModel):
         Raises:
             ValueError: If the principal axes do not have 3 elements.
         """
-        if len(v) != 3:
-            raise ValueError("Principal axes must have 3 elements")
-        return v
+        pass
 
     @property
     def principal_inertia(self) -> np.ndarray:
@@ -160,7 +158,7 @@ class MassProperties(BaseModel):
         Returns:
             The principal inertia.
         """
-        return np.array(self.principalInertia)
+        pass
 
     @property
     def center_of_mass(self) -> tuple[float, float, float]:
@@ -170,7 +168,7 @@ class MassProperties(BaseModel):
         Returns:
             The center of mass.
         """
-        return (self.centroid[0], self.centroid[1], self.centroid[2])
+        pass
 
     @property
     def inertia_matrix(self) -> np.matrix:
@@ -180,7 +178,7 @@ class MassProperties(BaseModel):
         Returns:
             The inertia matrix.
         """
-        return np.matrix(np.array(self.inertia[:9]).reshape(3, 3))
+        pass
 
     @property
     def principal_axes(self) -> np.matrix:
@@ -190,7 +188,7 @@ class MassProperties(BaseModel):
         Returns:
             The principal axes.
         """
-        return np.matrix(np.array([axis.values for axis in self.principalAxes]))
+        pass
 
     def principal_axes_wrt(self, reference: np.matrix) -> np.matrix:
         """
@@ -209,11 +207,7 @@ class MassProperties(BaseModel):
             >>> mass_properties.principal_axes_wrt(np.eye(3))
             array([0.09944605933465941, 0.09944605954654827, 0.19238058837442526])
         """
-        if reference.shape != (3, 3):
-            raise ValueError("Reference frame must be a 3x3 matrix")
-
-        result = reference @ self.principal_axes
-        return cast(np.matrix, result)
+        pass
 
     def inertia_wrt(self, reference: np.matrix) -> np.matrix:
         """

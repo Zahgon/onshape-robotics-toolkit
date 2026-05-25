@@ -190,11 +190,7 @@ class MJCFConfig:
             >>> imu_site = ET.Element("site", name="imu", ...)
             >>> config.add_custom_element_by_name("imu_sensor", "Part-3-1", imu_site)
         """
-        self.custom_elements[name] = {
-            "parent": parent_name,
-            "element": element,
-            "find_by_tag": False,
-        }
+        pass
 
     def set_element_attributes(
         self,
@@ -218,8 +214,7 @@ class MJCFConfig:
             ...     {"size": "10 10 0.001", "friction": "1 0.5 0.5"}
             ... )
         """
-        self.mutated_elements[element_name] = attributes
-        return self
+        pass
 
     def add_light(
         self,
@@ -258,15 +253,7 @@ class MJCFConfig:
             ...     castshadow=True
             ... )
         """
-        self.lights[name] = Light(
-            directional=directional,
-            diffuse=diffuse,
-            specular=specular,
-            pos=pos,
-            direction=direction,
-            castshadow=castshadow,
-        )
-        return self
+        pass
 
     def add_actuator(
         self,
@@ -304,23 +291,7 @@ class MJCFConfig:
             ...     add_force_sensor=True
             ... )
         """
-        self.actuators[actuator_name] = Actuator(
-            name=actuator_name,
-            joint=joint_name,
-            ctrllimited=ctrl_limited,
-            ctrlrange=ctrl_range,
-            gear=gear,
-        )
-
-        if add_encoder:
-            encoder_name = f"{actuator_name}-enc"
-            self.sensors[encoder_name] = Encoder(encoder_name, actuator_name)
-
-        if add_force_sensor:
-            force_name = f"{actuator_name}-frc"
-            self.sensors[force_name] = ForceSensor(force_name, actuator_name)
-
-        return self
+        pass
 
     def add_sensor(self, name: str, sensor: Sensor) -> "MJCFConfig":
         """
@@ -339,8 +310,7 @@ class MJCFConfig:
             >>> config.add_sensor("imu", IMU(name="imu", objtype="site", objname="imu"))
             >>> config.add_sensor("gyro", Gyro(name="gyro", site="imu"))
         """
-        self.sensors[name] = sensor
-        return self
+        pass
 
 
 class MJCFSerializer(RobotSerializer):

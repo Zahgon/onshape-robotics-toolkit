@@ -46,33 +46,7 @@ def convert_to_digraph(graph: nx.Graph, user_defined_root: Optional[PathKey] = N
         >>> convert_to_digraph(graph)
         (digraph, root_node)
     """
-
-    centrality = nx.closeness_centrality(graph)
-    root_node = user_defined_root if user_defined_root else max(centrality, key=lambda x: centrality[x])
-
-    # Create BFS tree from root (this loses edge data!)
-    bfs_graph = nx.bfs_tree(graph, root_node)
-    di_graph = nx.DiGraph(bfs_graph)
-
-    # Restore edge data for BFS tree edges from original graph
-    for u, v in list(di_graph.edges()):
-        if graph.has_edge(u, v):
-            # Copy edge data from original undirected graph
-            di_graph[u][v].update(graph[u][v])
-        elif graph.has_edge(v, u):
-            # Edge might be reversed in undirected graph
-            di_graph[u][v].update(graph[v][u])
-
-    # Add back any edges not in BFS tree (loops, etc.)
-    for u, v, data in graph.edges(data=True):
-        if not di_graph.has_edge(u, v) and not di_graph.has_edge(v, u):
-            # Decide which direction to keep based on centrality
-            if centrality[u] > centrality[v]:
-                di_graph.add_edge(u, v, **data)
-            else:
-                di_graph.add_edge(v, u, **data)
-
-    return di_graph, root_node
+    pass
 
 
 def create_graph(
@@ -596,23 +570,4 @@ class KinematicGraph(nx.DiGraph):
             >>> tree.show()  # Display interactively with names
             >>> tree.show("kinematic_tree.png")  # Save to file with names
         """
-        if file_name is None:
-            file_name = get_sanitized_name(self.cad.name if self.cad.name else "kinematic_graph")
-
-        if graph is None:
-            graph = self
-
-        colors = [f"#{random.randint(0, 0xFFFFFF):06x}" for _ in range(len(graph.nodes))]  # noqa: S311
-        plt.figure(figsize=(8, 8))
-        pos = nx.planar_layout(graph)
-
-        nx.draw(
-            graph,
-            pos,
-            with_labels=True,
-            node_color=colors,
-            edge_color="white",
-            font_color="white",
-        )
-        plt.savefig(file_name, transparent=True)
-        plt.close()
+        pass

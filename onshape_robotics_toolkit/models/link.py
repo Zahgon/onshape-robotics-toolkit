@@ -129,20 +129,7 @@ class Origin:
             >>> new_origin = origin.transform(matrix)  # Returns new Origin
             >>> origin.transform(matrix, inplace=True)  # Modifies origin in place
         """
-        new_xyz = np.dot(matrix[:3, :3], np.array(self.xyz)) + matrix[:3, 3]
-        current_rotation_matrix = Rotation.from_euler("xyz", self.rpy).as_matrix()
-
-        new_rotation_matrix = np.dot(matrix[:3, :3], current_rotation_matrix)
-        new_rpy = Rotation.from_matrix(new_rotation_matrix).as_euler("xyz")
-        if inplace:
-            self.xyz = (float(new_xyz[0]), float(new_xyz[1]), float(new_xyz[2]))
-            self.rpy = (float(new_rpy[0]), float(new_rpy[1]), float(new_rpy[2]))
-            return None
-
-        return Origin(
-            (float(new_xyz[0]), float(new_xyz[1]), float(new_xyz[2])),
-            (float(new_rpy[0]), float(new_rpy[1]), float(new_rpy[2])),
-        )
+        pass
 
     def to_xml(self, root: Optional[_Element] = None) -> _Element:
         """
@@ -201,22 +188,7 @@ class Origin:
             >>> Origin.from_xml(xml)
             Origin(xyz=(0.0, 0.0, 0.0), rpy=(0.0, 0.0, 0.0))
         """
-
-        xyz_str = xml.get("xyz")
-        rpy_str = xml.get("rpy")
-
-        if xyz_str is None or rpy_str is None:
-            raise ValueError("Missing xyz or rpy attributes in origin XML")
-
-        xyz_values = tuple(map(float, xyz_str.split()))
-        rpy_values = tuple(map(float, rpy_str.split()))
-
-        if len(xyz_values) != 3 or len(rpy_values) != 3:
-            raise ValueError("xyz and rpy must have exactly 3 values")
-
-        xyz = (xyz_values[0], xyz_values[1], xyz_values[2])
-        rpy = (rpy_values[0], rpy_values[1], rpy_values[2])
-        return cls(xyz, rpy)
+        pass
 
     def quat(self, sequence: str = "xyz") -> np.ndarray:
         """
@@ -362,21 +334,7 @@ class Axis:
             >>> Axis.from_xml(xml)
             Axis(xyz=(0.0, 0.0, 0.0))
         """
-        if xml is None:
-            raise ValueError("XML element for axis is None")
-
-        xyz_str = xml.get("xyz")
-
-        if xyz_str is None:
-            raise ValueError("Missing xyz attribute in axis XML")
-
-        xyz_values = tuple(map(float, xyz_str.split()))
-
-        if len(xyz_values) != 3:
-            raise ValueError("xyz must have exactly 3 values")
-
-        xyz = (xyz_values[0], xyz_values[1], xyz_values[2])
-        return cls(xyz)
+        pass
 
 
 @dataclass
@@ -478,13 +436,7 @@ class Inertia:
             >>> Inertia.from_xml(xml)
             Inertia(ixx=0.0, iyy=0.0, izz=0.0, ixy=0.0, ixz=0.0, iyz=0.0)
         """
-        ixx = float(xml.get("ixx", "0.0"))
-        iyy = float(xml.get("iyy", "0.0"))
-        izz = float(xml.get("izz", "0.0"))
-        ixy = float(xml.get("ixy", "0.0"))
-        ixz = float(xml.get("ixz", "0.0"))
-        iyz = float(xml.get("iyz", "0.0"))
-        return cls(ixx, iyy, izz, ixy, ixz, iyz)
+        pass
 
     @classmethod
     def zero_inertia(cls) -> "Inertia":
@@ -508,11 +460,7 @@ class Inertia:
         Returns:
             The inertia tensor as a 3x3 numpy array.
         """
-        return np.array([
-            [self.ixx, self.ixy, self.ixz],
-            [self.ixy, self.iyy, self.iyz],
-            [self.ixz, self.iyz, self.izz],
-        ])
+        pass
 
 
 @dataclass
@@ -604,24 +552,7 @@ class Material:
             >>> Material.from_xml(xml)
             Material(name='material', color=(1.0, 0.0, 0.0, 1.0))
         """
-
-        name = xml.get("name")
-        color_elem = xml.find("color")
-
-        if color_elem is None:
-            raise ValueError("Missing color element in material XML")
-
-        rgba_str = color_elem.get("rgba")
-        if rgba_str is None:
-            raise ValueError("Missing rgba attribute in color element")
-
-        color_values = tuple(map(float, rgba_str.split()))
-
-        if len(color_values) != 4:
-            raise ValueError("rgba must have exactly 4 values")
-
-        color = (color_values[0], color_values[1], color_values[2], color_values[3])
-        return cls(name or "default", color)
+        pass
 
     @classmethod
     def from_color(cls, name: str, color: Colors) -> "Material":
@@ -746,49 +677,7 @@ class InertialLink:
             (https://chatgpt.com/share/6781b6ac-772c-8006-b1a9-7f2dc3e3ef4d)
             Ref: https://chatgpt.com/share/6781b6ac-772c-8006-b1a9-7f2dc3e3ef4d
         """
-
-        R = tf_matrix[:3, :3]  # Top-left 3x3 block is the rotation matrix
-        p = tf_matrix[:3, 3]  # Top-right 3x1 block is the translation vector
-
-        inertia_matrix = self.inertia.to_matrix
-        I_rot = R @ inertia_matrix @ R.T
-
-        # Compute the parallel axis theorem adjustment
-        parallel_axis_adjustment = self.mass * (np.dot(p, p) * np.eye(3) - np.outer(p, p))
-
-        # Final transformed inertia matrix
-        I_transformed = I_rot + parallel_axis_adjustment
-
-        ixx_prime = I_transformed[0, 0]
-        iyy_prime = I_transformed[1, 1]
-        izz_prime = I_transformed[2, 2]
-        ixy_prime = I_transformed[0, 1]
-        ixz_prime = I_transformed[0, 2]
-        iyz_prime = I_transformed[1, 2]
-
-        # Transform the Origin (Don't replace the original in case the user keeps the inplace flag false)
-        Origin_prime = self.origin.transform(tf_matrix, inplace=False)
-        if Origin_prime is None:
-            raise RuntimeError("Origin transformation failed when inplace=False")
-
-        # Update values and (if requested) put the extracted values into a new_InertialLink
-        if inplace:
-            # mass stays the same :-) ==> self.mass = new_InertialLink.mass
-            self.inertia.ixx = ixx_prime
-            self.inertia.iyy = iyy_prime
-            self.inertia.izz = izz_prime
-            self.inertia.ixy = ixy_prime
-            self.inertia.ixz = ixz_prime
-            self.inertia.iyz = iyz_prime
-            self.origin = Origin_prime
-            return None
-        else:
-            new_InertialLink = InertialLink(
-                mass=self.mass,
-                inertia=Inertia(ixx_prime, iyy_prime, izz_prime, ixy_prime, ixz_prime, iyz_prime),
-                origin=Origin_prime,
-            )
-            return new_InertialLink
+        pass
 
     @classmethod
     def from_xml(cls, xml: _Element) -> "InertialLink":
@@ -806,23 +695,7 @@ class InertialLink:
             >>> InertialLink.from_xml(xml)
             InertialLink(mass=0.0, inertia=None, origin=None)
         """
-        mass_element = xml.find("mass")
-        if mass_element is None:
-            raise ValueError("Missing mass element in inertial XML")
-
-        mass_value = mass_element.get("value")
-        if mass_value is None:
-            raise ValueError("Missing value attribute in mass element")
-
-        mass = float(mass_value)
-
-        inertia_element = xml.find("inertia")
-        inertia = Inertia.from_xml(inertia_element) if inertia_element is not None else Inertia.zero_inertia()
-
-        origin_element = xml.find("origin")
-        origin = Origin.from_xml(origin_element) if origin_element is not None else Origin.zero_origin()
-
-        return cls(mass=mass, inertia=inertia, origin=origin)
+        pass
 
 
 def set_geometry_from_xml(geometry: _Element) -> BaseGeometry | None:
@@ -835,16 +708,7 @@ def set_geometry_from_xml(geometry: _Element) -> BaseGeometry | None:
     Returns:
         The geometry created from the XML element.
     """
-    if geometry.find("mesh") is not None:
-        return MeshGeometry.from_xml(geometry)
-    elif geometry.find("box"):
-        return BoxGeometry.from_xml(geometry)
-    elif geometry.find("length") and geometry.find("radius"):
-        return CylinderGeometry.from_xml(geometry)
-    elif geometry.find("radius"):
-        return SphereGeometry.from_xml(geometry)
-
-    return None
+    pass
 
 
 @dataclass
@@ -892,17 +756,7 @@ class VisualLink:
         Args:
             transformation_matrix (np.ndarray): A 4x4 transformation matrix (homogeneous).
         """
-        # Apply translation and rotation to the origin position
-        pos = np.array([self.origin.xyz[0], self.origin.xyz[1], self.origin.xyz[2], 1])
-        new_pos = transformation_matrix @ pos
-        self.origin.xyz = (float(new_pos[0]), float(new_pos[1]), float(new_pos[2]))  # Update position
-
-        # Extract the rotation from the transformation matrix
-        rotation_matrix = transformation_matrix[:3, :3]
-        current_rotation = R.from_euler("xyz", self.origin.rpy)
-        new_rotation = R.from_matrix(rotation_matrix @ current_rotation.as_matrix())
-        euler_angles = new_rotation.as_euler("xyz")
-        self.origin.rpy = (float(euler_angles[0]), float(euler_angles[1]), float(euler_angles[2]))
+        pass
 
     def to_xml(self, root: Optional[_Element] = None) -> _Element:
         """
@@ -985,22 +839,7 @@ class VisualLink:
             >>> VisualLink.from_xml(xml)
             VisualLink(name='visual', origin=None, geometry=None, material=None)
         """
-        name = xml.get("name")
-        origin_element = xml.find("origin")
-        geometry_element = xml.find("geometry")
-        material_element = xml.find("material")
-
-        if origin_element is None or geometry_element is None or material_element is None:
-            raise ValueError("VisualLink requires origin, geometry, and material elements")
-
-        origin = Origin.from_xml(origin_element)
-        geometry = set_geometry_from_xml(geometry_element)
-        material = Material.from_xml(material_element)
-
-        if geometry is None:
-            raise ValueError("Failed to parse geometry element")
-
-        return cls(name=name, origin=origin, geometry=geometry, material=material)
+        pass
 
 
 @dataclass
@@ -1049,17 +888,7 @@ class CollisionLink:
         Args:
             transformation_matrix (np.ndarray): A 4x4 transformation matrix (homogeneous).
         """
-        # Apply translation and rotation to the origin position
-        pos = np.array([self.origin.xyz[0], self.origin.xyz[1], self.origin.xyz[2], 1])
-        new_pos = transformation_matrix @ pos
-        self.origin.xyz = (float(new_pos[0]), float(new_pos[1]), float(new_pos[2]))  # Update position
-
-        # Extract the rotation from the transformation matrix
-        rotation_matrix = transformation_matrix[:3, :3]
-        current_rotation = R.from_euler("xyz", self.origin.rpy)
-        new_rotation = R.from_matrix(rotation_matrix @ current_rotation.as_matrix())
-        euler_angles = new_rotation.as_euler("xyz")
-        self.origin.rpy = (float(euler_angles[0]), float(euler_angles[1]), float(euler_angles[2]))
+        pass
 
     def to_xml(self, root: Optional[_Element] = None) -> _Element:
         """
@@ -1142,21 +971,7 @@ class CollisionLink:
             >>> CollisionLink.from_xml(xml)
             CollisionLink(name='collision', origin=None, geometry=None)
         """
-        name = xml.get("name")
-
-        origin_element = xml.find("origin")
-        geometry_element = xml.find("geometry")
-
-        if origin_element is None or geometry_element is None:
-            raise ValueError("CollisionLink requires origin and geometry elements")
-
-        origin = Origin.from_xml(origin_element)
-        geometry = set_geometry_from_xml(geometry_element)
-
-        if geometry is None:
-            raise ValueError("Failed to parse geometry element")
-
-        return cls(name=name, origin=origin, geometry=geometry)
+        pass
 
 
 @dataclass
@@ -1291,18 +1106,7 @@ class Link:
             >>> Link.from_xml(xml)
             Link(name='link', visual=None, collision=None, inertial=None)
         """
-        name = xml.get("name")
-
-        visual_element = xml.find("visual")
-        visual = VisualLink.from_xml(visual_element) if visual_element is not None else None
-
-        collision_element = xml.find("collision")
-        collision = CollisionLink.from_xml(collision_element) if collision_element is not None else None
-
-        inertial_element = xml.find("inertial")
-        inertial = InertialLink.from_xml(inertial_element) if inertial_element is not None else None
-
-        return cls(name=name or "unnamed_link", visual=visual, collision=collision, inertial=inertial)
+        pass
 
     # TODO: Implement from part method
     # @classmethod

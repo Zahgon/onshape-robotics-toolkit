@@ -103,19 +103,6 @@ class DocumentConfig(BaseModel):
     eid: str | None = Field(default=None)
     name: str | None = Field(default=None)
 
-    @model_validator(mode="after")
-    def _validate_source(self) -> DocumentConfig:
-        if self.url is not None:
-            return self
-
-        required = ("base_url", "did", "wtype", "wid", "eid")
-        missing = [field for field in required if getattr(self, field) is None]
-        if missing:
-            raise ValueError(
-                "Document configuration requires either 'url' or all of "
-                "'base_url', 'did', 'wtype', 'wid', and 'eid'. Missing: " + ", ".join(missing)
-            )
-        return self
 
     @classmethod
     def from_url(cls, url: str, *, name: str | None = None) -> DocumentConfig:
@@ -124,16 +111,7 @@ class DocumentConfig(BaseModel):
 
     def as_url(self) -> str:
         """Return a canonical document URL."""
-        if self.url:
-            return self.url
-        base_url = self.base_url or BASE_URL
-        return generate_url(
-            base_url=base_url,
-            did=self.did or "",
-            wtype=self.wtype or "",
-            wid=self.wid or "",
-            eid=self.eid or "",
-        )
+        pass
 
 
 class VariableUpdateConfig(BaseModel):
@@ -142,12 +120,6 @@ class VariableUpdateConfig(BaseModel):
     element_id: str = Field(..., description="Variable studio element ID.")
     expressions: dict[str, str] = Field(default_factory=dict)
 
-    @field_validator("expressions", mode="before")
-    @classmethod
-    def _normalize(cls, value: Any) -> dict[str, str]:
-        if isinstance(value, dict):
-            return {str(key): str(val) for key, val in value.items()}
-        raise TypeError("expressions must be a mapping")
 
 
 class PreprocessingConfig(BaseModel):
@@ -548,18 +520,6 @@ def resolve_mate_limits(default_name: str) -> dict[str, float] | None:
     return entry.limits
 
 
-def _auto_save_on_exit() -> None:
-    session = _GLOBAL_SESSION
-
-    if session.auto_save_path is None:
-        configure_auto_save("ORT.yaml")
-
-    path = session.auto_save_path
-
-    if path is not None:
-        session.save(path)
-    else:
-        logger.warning("No path configured for automatic session saving; skipping.")
 
 
 atexit.register(_auto_save_on_exit)

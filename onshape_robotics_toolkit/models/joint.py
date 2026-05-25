@@ -186,11 +186,7 @@ class JointMimic:
             >>> JointMimic.from_xml(element)
             JointMimic(joint="joint1", multiplier=1.0, offset=0.0)
         """
-
-        joint = element.attrib["joint"]
-        multiplier = float(element.attrib.get("multiplier", 1.0))
-        offset = float(element.attrib.get("offset", 0.0))
-        return cls(joint, multiplier, offset)
+        pass
 
 
 @dataclass
@@ -253,10 +249,7 @@ class JointDynamics:
             >>> JointDynamics.from_xml(element)
             JointDynamics(damping=0.0, friction=0.0)
         """
-
-        damping = float(element.attrib.get("damping", 0))
-        friction = float(element.attrib.get("friction", 0))
-        return cls(damping, friction)
+        pass
 
 
 @dataclass
@@ -363,19 +356,7 @@ class DummyJoint(BaseJoint):
             >>> DummyJoint.from_xml(element)
             DummyJoint(name="joint1", parent="base_link", child="link1", origin=Origin(xyz=(0, 0, 0), rpy=(0, 0, 0)))
         """
-
-        name = element.attrib["name"]
-        parent_elem = element.find("parent")
-        child_elem = element.find("child")
-        origin_elem = element.find("origin")
-
-        if parent_elem is None or child_elem is None or origin_elem is None:
-            raise ValueError("Missing required elements in joint XML")
-
-        parent = parent_elem.attrib["link"]
-        child = child_elem.attrib["link"]
-        origin = Origin.from_xml(origin_elem)
-        return cls(name, parent, child, origin)
+        pass
 
     @property
     def joint_type(self) -> str:
@@ -385,8 +366,7 @@ class DummyJoint(BaseJoint):
         Returns:
             The type of the joint: "dummy".
         """
-
-        return "dummy"
+        pass
 
 
 @dataclass
@@ -526,57 +506,7 @@ class RevoluteJoint(BaseJoint):
                 mimic=JointMimic(joint="joint1", multiplier=1.0, offset=0.0)
             )
         """
-
-        name = element.attrib["name"]
-        parent_elem = element.find("parent")
-        child_elem = element.find("child")
-        origin_elem = element.find("origin")
-
-        if parent_elem is None or child_elem is None or origin_elem is None:
-            raise ValueError("Missing required elements in joint XML")
-
-        parent = parent_elem.attrib["link"]
-        child = child_elem.attrib["link"]
-        origin = Origin.from_xml(origin_elem)
-        # Handle limits
-        limit_element = element.find("limit")
-        if limit_element is not None:
-            limits = JointLimits(
-                effort=float(limit_element.attrib.get("effort", 0)),
-                velocity=float(limit_element.attrib.get("velocity", 0)),
-                lower=float(limit_element.attrib.get("lower", 0)),
-                upper=float(limit_element.attrib.get("upper", 0)),
-            )
-        else:
-            limits = None
-
-        # Handle axis
-        axis = Axis.from_xml(element.find("axis"))
-
-        # Handle dynamics
-        dynamics_element = element.find("dynamics")
-        if dynamics_element is not None:
-            dynamics = JointDynamics(
-                damping=float(dynamics_element.attrib.get("damping", 0)),
-                friction=float(dynamics_element.attrib.get("friction", 0)),
-            )
-        else:
-            dynamics = None
-
-        # Handle mimic
-        mimic_element = element.find("mimic")
-        mimic = JointMimic.from_xml(mimic_element) if mimic_element is not None else None
-
-        return cls(
-            name=name,
-            parent=parent,
-            child=child,
-            origin=origin,
-            axis=axis,
-            limits=limits,
-            dynamics=dynamics,
-            mimic=mimic,
-        )
+        pass
 
     @property
     def joint_type(self) -> str:
@@ -586,8 +516,7 @@ class RevoluteJoint(BaseJoint):
         Returns:
             The type of the joint: "revolute".
         """
-
-        return JointType.REVOLUTE
+        pass
 
 
 @dataclass
@@ -682,24 +611,7 @@ class ContinuousJoint(BaseJoint):
                 mimic=JointMimic(joint="joint1", multiplier=1.0, offset=0.0)
             )
         """
-
-        name = element.attrib["name"]
-        parent_elem = element.find("parent")
-        child_elem = element.find("child")
-        origin_elem = element.find("origin")
-
-        if parent_elem is None or child_elem is None or origin_elem is None:
-            raise ValueError("Missing required elements in joint XML")
-
-        parent = parent_elem.attrib["link"]
-        child = child_elem.attrib["link"]
-        origin = Origin.from_xml(origin_elem)
-
-        # Handle mimic
-        mimic_element = element.find("mimic")
-        mimic = JointMimic.from_xml(mimic_element) if mimic_element is not None else None
-
-        return cls(name, parent, child, origin, mimic)
+        pass
 
     @property
     def joint_type(self) -> str:
@@ -709,8 +621,7 @@ class ContinuousJoint(BaseJoint):
         Returns:
             The type of the joint: "continuous".
         """
-
-        return JointType.CONTINUOUS
+        pass
 
 
 @dataclass
@@ -831,45 +742,7 @@ class PrismaticJoint(BaseJoint):
                 mimic=JointMimic(joint="joint1", multiplier=1.0, offset=0.0)
             )
         """
-
-        name = element.attrib["name"]
-        parent_elem = element.find("parent")
-        child_elem = element.find("child")
-        origin_elem = element.find("origin")
-
-        if parent_elem is None or child_elem is None or origin_elem is None:
-            raise ValueError("Missing required elements in joint XML")
-
-        parent = parent_elem.attrib["link"]
-        child = child_elem.attrib["link"]
-        origin = Origin.from_xml(origin_elem)
-
-        limit_element = element.find("limit")
-        if limit_element is not None:
-            limits = JointLimits(
-                effort=float(limit_element.attrib.get("effort", 0)),
-                velocity=float(limit_element.attrib.get("velocity", 0)),
-                lower=float(limit_element.attrib.get("lower", 0)),
-                upper=float(limit_element.attrib.get("upper", 0)),
-            )
-        else:
-            raise ValueError("PrismaticJoint requires limit element")
-
-        axis = Axis.from_xml(element.find("axis"))
-
-        dynamics_element = element.find("dynamics")
-        if dynamics_element is not None:
-            dynamics = JointDynamics(
-                damping=float(dynamics_element.attrib.get("damping", 0)),
-                friction=float(dynamics_element.attrib.get("friction", 0)),
-            )
-        else:
-            dynamics = None
-
-        mimic_element = element.find("mimic")
-        mimic = JointMimic.from_xml(mimic_element) if mimic_element is not None else None
-
-        return cls(name, parent, child, origin, limits, axis, dynamics, mimic)
+        pass
 
     @property
     def joint_type(self) -> str:
@@ -879,8 +752,7 @@ class PrismaticJoint(BaseJoint):
         Returns:
             The type of the joint: "prismatic".
         """
-
-        return JointType.PRISMATIC
+        pass
 
 
 @dataclass
@@ -954,19 +826,7 @@ class FixedJoint(BaseJoint):
 
             FixedJoint(name="joint1", parent="base_link", child="link1", origin=Origin(xyz=(0, 0, 0), rpy=(0, 0, 0))
         """
-
-        name = element.attrib["name"]
-        parent_elem = element.find("parent")
-        child_elem = element.find("child")
-        origin_elem = element.find("origin")
-
-        if parent_elem is None or child_elem is None or origin_elem is None:
-            raise ValueError("Missing required elements in joint XML")
-
-        parent = parent_elem.attrib["link"]
-        child = child_elem.attrib["link"]
-        origin = Origin.from_xml(origin_elem)
-        return cls(name, parent, child, origin)
+        pass
 
     @property
     def joint_type(self) -> str:
@@ -976,8 +836,7 @@ class FixedJoint(BaseJoint):
         Returns:
             The type of the joint: "fixed".
         """
-
-        return JointType.FIXED
+        pass
 
 
 @dataclass
@@ -1069,23 +928,7 @@ class FloatingJoint(BaseJoint):
                 mimic=JointMimic(joint="joint1", multiplier=1.0, offset=0.0)
             )
         """
-
-        name = element.attrib["name"]
-        parent_elem = element.find("parent")
-        child_elem = element.find("child")
-        origin_elem = element.find("origin")
-
-        if parent_elem is None or child_elem is None or origin_elem is None:
-            raise ValueError("Missing required elements in joint XML")
-
-        parent = parent_elem.attrib["link"]
-        child = child_elem.attrib["link"]
-        origin = Origin.from_xml(origin_elem)
-
-        mimic_element = element.find("mimic")
-        mimic = JointMimic.from_xml(mimic_element) if mimic_element is not None else None
-
-        return cls(name, parent, child, origin, mimic)
+        pass
 
     @property
     def joint_type(self) -> str:
@@ -1095,8 +938,7 @@ class FloatingJoint(BaseJoint):
         Returns:
             The type of the joint: "floating".
         """
-
-        return JointType.FLOATING
+        pass
 
 
 @dataclass
@@ -1207,36 +1049,7 @@ class PlanarJoint(BaseJoint):
                 mimic=JointMimic(joint="joint1", multiplier=1.0, offset=0.0)
             )
         """
-
-        name = element.attrib["name"]
-        parent_elem = element.find("parent")
-        child_elem = element.find("child")
-        origin_elem = element.find("origin")
-
-        if parent_elem is None or child_elem is None or origin_elem is None:
-            raise ValueError("Missing required elements in joint XML")
-
-        parent = parent_elem.attrib["link"]
-        child = child_elem.attrib["link"]
-        origin = Origin.from_xml(origin_elem)
-
-        limit_element = element.find("limit")
-        if limit_element is not None:
-            limits = JointLimits(
-                effort=float(limit_element.attrib.get("effort", 0)),
-                velocity=float(limit_element.attrib.get("velocity", 0)),
-                lower=float(limit_element.attrib.get("lower", 0)),
-                upper=float(limit_element.attrib.get("upper", 0)),
-            )
-        else:
-            raise ValueError("PlanarJoint requires limit element")
-
-        axis = Axis.from_xml(element.find("axis"))
-
-        mimic_element = element.find("mimic")
-        mimic = JointMimic.from_xml(mimic_element) if mimic_element is not None else None
-
-        return cls(name, parent, child, origin, limits, axis, mimic)
+        pass
 
     @property
     def joint_type(self) -> str:
@@ -1246,5 +1059,4 @@ class PlanarJoint(BaseJoint):
         Returns:
             The type of the joint: "planar".
         """
-
-        return JointType.PLANAR
+        pass

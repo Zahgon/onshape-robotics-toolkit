@@ -82,20 +82,7 @@ def set_joint_from_xml(element: ET._Element) -> BaseJoint | None:
         >>> set_joint_from_xml(element)
         <FixedJoint>
     """
-    joint_type = element.get("type")
-    if joint_type is None:
-        return None
-    if joint_type == JointType.FIXED:
-        return FixedJoint.from_xml(element)
-    elif joint_type == JointType.REVOLUTE:
-        return RevoluteJoint.from_xml(element)
-    elif joint_type == JointType.CONTINUOUS:
-        return ContinuousJoint.from_xml(element)
-    elif joint_type == JointType.PRISMATIC:
-        return PrismaticJoint.from_xml(element)
-    elif joint_type == JointType.FLOATING:
-        return FloatingJoint.from_xml(element)
-    return None
+    pass
 
 
 def get_robot_link(
@@ -695,16 +682,7 @@ class Robot(nx.DiGraph):
 
     def show_tree(self) -> None:
         """Display the robot's graph as a tree structure."""
-
-        def print_tree(node: str, depth: int = 0) -> None:
-            prefix = "    " * depth
-            print(f"{prefix}{node}")
-            for child in self.kinematic_graph.successors(node):
-                print_tree(child, depth + 1)
-
-        root_nodes = [n for n in self.kinematic_graph.nodes if self.kinematic_graph.in_degree(n) == 0]
-        for root in root_nodes:
-            print_tree(root)
+        pass
 
     async def _download_assets(self, mesh_dir: Optional[str] = None) -> None:
         """Asynchronously download the assets.

@@ -144,18 +144,8 @@ class BoxGeometry(BaseGeometry):
             >>> BoxGeometry.from_xml(element)
             BoxGeometry(size=(1.0, 2.0, 3.0))
         """
-        box_element = element.find("box")
-        if box_element is None:
-            raise ValueError("No box element found")
-        size_values = [float(v) for v in box_element.attrib["size"].split()]
-        if len(size_values) != 3:
-            raise ValueError("Box size must have exactly 3 values")
-        size = (size_values[0], size_values[1], size_values[2])
-        return cls(size)
+        pass
 
-    @property
-    def geometry_type(self) -> str:
-        return GeometryType.BOX
 
 
 @dataclass
@@ -239,16 +229,8 @@ class CylinderGeometry(BaseGeometry):
             >>> CylinderGeometry.from_xml(element)
             CylinderGeometry(radius=1.0, length=2.0)
         """
-        cylinder_element = element.find("cylinder")
-        if cylinder_element is None:
-            raise ValueError("No cylinder element found")
-        radius = float(cylinder_element.attrib["radius"])
-        length = float(cylinder_element.attrib["length"])
-        return cls(radius, length)
+        pass
 
-    @property
-    def geometry_type(self) -> str:
-        return GeometryType.CYLINDER
 
 
 @dataclass
@@ -325,15 +307,8 @@ class SphereGeometry(BaseGeometry):
             >>> SphereGeometry.from_xml(element)
             SphereGeometry(radius=1.0)
         """
-        sphere_element = element.find("sphere")
-        if sphere_element is None:
-            raise ValueError("No sphere element found")
-        radius = float(sphere_element.attrib["radius"])
-        return cls(radius)
+        pass
 
-    @property
-    def geometry_type(self) -> str:
-        return GeometryType.SPHERE
 
 
 @dataclass
@@ -410,20 +385,9 @@ class MeshGeometry(BaseGeometry):
             >>> MeshGeometry.from_xml(element)
             MeshGeometry(filename="mesh.stl")
         """
-        mesh_element = element.find("mesh")
-        if mesh_element is None:
-            raise ValueError("No mesh element found")
-        filename = mesh_element.attrib["filename"]
-        return cls(filename)
+        pass
 
     def __post_init__(self) -> None:
         self.filename = xml_escape(self.filename)
 
-    @property
-    def geometry_type(self) -> str:
-        return GeometryType.MESH
 
-    @property
-    def mesh_name(self) -> str:
-        file_name_w_ext = os.path.basename(self.filename)
-        return os.path.splitext(file_name_w_ext)[0]
